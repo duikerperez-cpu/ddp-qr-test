@@ -43,46 +43,19 @@ const clients = [
 ]
 
 function ClientesCarousel({ en }: { en: boolean }) {
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [hover, setHover] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const [reduced, setReduced] = useState(false)
   const [failed, setFailed] = useState<string[]>([])
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(media.matches)
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
-  useEffect(() => {
-    if (paused || hover || focused || reduced) return
-    const timer = window.setInterval(() => setActive(i => (i + 1) % clients.length), 4000)
-    return () => window.clearInterval(timer)
-  }, [paused, hover, focused, reduced])
-  const move = (step: number) => setActive(i => (i + step + clients.length) % clients.length)
-  const client = clients[active]
   return (
-    <section className="clientsSection" aria-label={en ? 'Our clients' : 'Nuestros clientes'} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}>
+    <section className="clientsSection" aria-label={en ? 'Our clients' : 'Nuestros clientes'}>
       <div className="clientsInner">
-        <span className="clientsLabel">{en ? 'OUR CLIENTS' : 'NUESTROS CLIENTES'}</span>
-        <h2>{en ? 'Companies that trust our technology' : 'Empresas que confían en nuestra tecnología'}</h2>
-        <div className="clientsStage">
-          <button type="button" className="clientsArrow" onClick={() => move(-1)} aria-label={en ? 'Previous client' : 'Cliente anterior'}>‹</button>
-          <div className="clientsSlide" key={client.name} aria-live={paused || reduced ? 'polite' : 'off'}>
+        <h2>{en ? 'Companies that trust us' : 'Empresas que confían en nosotros'}</h2>
+        <div className="clientsLogos">
+          {clients.map(client => <div className="clientLogo" key={client.name} title={en ? client.en : client.es}>
             {!failed.includes(client.name) ? <img src={client.logo} alt={client.name} onError={() => setFailed(old => [...old, client.name])} /> : <strong>{client.name}</strong>}
-            <p>{en ? client.en : client.es}</p>
-          </div>
-          <button type="button" className="clientsArrow" onClick={() => move(1)} aria-label={en ? 'Next client' : 'Cliente siguiente'}>›</button>
-        </div>
-        <div className="clientsControls">
-          {clients.map((c,i) => <button key={c.name} type="button" className={`clientsDot ${i === active ? 'current' : ''}`} aria-label={c.name} aria-current={i === active ? 'true' : undefined} onClick={() => setActive(i)} />)}
-          {!reduced && <button type="button" className="clientsPause" onClick={() => setPaused(v => !v)} aria-label={paused ? (en ? 'Resume carousel' : 'Reanudar carrusel') : (en ? 'Pause carousel' : 'Pausar carrusel')}>{paused ? '▶' : 'Ⅱ'}</button>}
+          </div>)}
         </div>
       </div>
       <style jsx>{`
-        .clientsSection{background:#fff;color:#14283c;padding:54px 20px 46px;text-align:center}.clientsInner{max-width:850px;margin:auto}.clientsLabel{font-size:11px;font-weight:800;letter-spacing:2px;color:#087b75}.clientsInner h2{font-size:clamp(24px,3.5vw,38px);letter-spacing:-1px;margin:14px 0 24px}.clientsStage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:12px}.clientsArrow{background:transparent;border:0;color:#18374a;font-size:44px;cursor:pointer;line-height:1;width:44px;height:48px}.clientsSlide{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:clientFade .4s ease}.clientsSlide img{display:block;width:min(100%,340px);height:115px;object-fit:contain}.clientsSlide strong{font-size:clamp(25px,5vw,48px);letter-spacing:1px}.clientsSlide p{color:#536575;font-size:14px;margin:18px 0 0}.clientsControls{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px}.clientsDot{border:0;background:transparent;width:26px;height:28px;cursor:pointer;display:grid;place-items:center}.clientsDot:after{content:'';width:9px;height:9px;border-radius:50%;background:#cbd8d8}.clientsDot.current:after{background:#087b75}.clientsPause{border:0;background:transparent;color:#385768;cursor:pointer;width:30px;height:28px}.clientsSection button:focus-visible{outline:2px solid #087b75;outline-offset:2px}@keyframes clientFade{from{opacity:.25;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}@media(max-width:700px){.clientsSection{padding:38px 15px}.clientsStage{gap:4px;grid-template-columns:36px minmax(0,1fr) 36px}.clientsArrow{width:36px}.clientsSlide{min-height:155px}.clientsSlide img{height:90px}}@media(prefers-reduced-motion:reduce){.clientsSlide{animation:none}}
+        .clientsSection{padding:22px 28px;border-top:1px solid #ffffff0c;border-bottom:1px solid #ffffff0c;background:#ffffff02}.clientsInner{max-width:1184px;margin:auto;display:flex;align-items:center;justify-content:center;gap:36px;flex-wrap:wrap}.clientsInner h2{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;margin:0;text-align:center}.clientsLogos{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.clientLogo{width:128px;height:56px;display:grid;place-items:center;padding:6px 12px;border-radius:7px;background:#f1f3f5;color:#25384a}.clientLogo img{display:block;width:100%;height:44px;object-fit:contain}.clientLogo strong{font-size:14px;text-align:center}@media(max-width:700px){.clientsSection{padding:20px 16px}.clientsInner{flex-direction:column;gap:14px}.clientsLogos{gap:12px}.clientLogo{width:116px;height:52px}.clientLogo img{height:40px}}
       `}</style>
     </section>
   )

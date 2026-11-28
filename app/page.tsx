@@ -37,6 +37,57 @@ function answerFor(message: string): string {
   return 'Gracias por contarme. Para preparar una propuesta, sería útil saber qué hace tu empresa, qué problema deseas resolver y qué funciones esperas del sistema. Puedes seguir escribiendo o seleccionar “Preparar correo de cotización”.'
 }
 
+const clients = [
+  { name: 'HERCOM', logo: '/images/projects/hercom-logo.jpg', es: 'Producción y calidad industrial', en: 'Industrial production and quality' },
+  { name: 'Trimar Hotel', logo: '/clientes/trimar.png', es: 'Gestión hotelera digital', en: 'Digital hotel management' },
+]
+
+function ClientesCarousel({ en }: { en: boolean }) {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hover, setHover] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  const [failed, setFailed] = useState<string[]>([])
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  useEffect(() => {
+    if (paused || hover || focused || reduced) return
+    const timer = window.setInterval(() => setActive(i => (i + 1) % clients.length), 4000)
+    return () => window.clearInterval(timer)
+  }, [paused, hover, focused, reduced])
+  const move = (step: number) => setActive(i => (i + step + clients.length) % clients.length)
+  const client = clients[active]
+  return (
+    <section className="clientsSection" aria-label={en ? 'Our clients' : 'Nuestros clientes'} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}>
+      <div className="clientsInner">
+        <span className="clientsLabel">{en ? 'OUR CLIENTS' : 'NUESTROS CLIENTES'}</span>
+        <h2>{en ? 'Companies that trust our technology' : 'Empresas que confían en nuestra tecnología'}</h2>
+        <div className="clientsStage">
+          <button type="button" className="clientsArrow" onClick={() => move(-1)} aria-label={en ? 'Previous client' : 'Cliente anterior'}>‹</button>
+          <div className="clientsSlide" key={client.name} aria-live={paused || reduced ? 'polite' : 'off'}>
+            {!failed.includes(client.name) ? <img src={client.logo} alt={client.name} onError={() => setFailed(old => [...old, client.name])} /> : <strong>{client.name}</strong>}
+            <p>{en ? client.en : client.es}</p>
+          </div>
+          <button type="button" className="clientsArrow" onClick={() => move(1)} aria-label={en ? 'Next client' : 'Cliente siguiente'}>›</button>
+        </div>
+        <div className="clientsControls">
+          {clients.map((c,i) => <button key={c.name} type="button" className={`clientsDot ${i === active ? 'current' : ''}`} aria-label={c.name} aria-current={i === active ? 'true' : undefined} onClick={() => setActive(i)} />)}
+          {!reduced && <button type="button" className="clientsPause" onClick={() => setPaused(v => !v)} aria-label={paused ? (en ? 'Resume carousel' : 'Reanudar carrusel') : (en ? 'Pause carousel' : 'Pausar carrusel')}>{paused ? '▶' : 'Ⅱ'}</button>}
+        </div>
+      </div>
+      <style jsx>{`
+        .clientsSection{background:#fff;color:#14283c;padding:54px 20px 46px;text-align:center}.clientsInner{max-width:850px;margin:auto}.clientsLabel{font-size:11px;font-weight:800;letter-spacing:2px;color:#087b75}.clientsInner h2{font-size:clamp(24px,3.5vw,38px);letter-spacing:-1px;margin:14px 0 24px}.clientsStage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:12px}.clientsArrow{background:transparent;border:0;color:#18374a;font-size:44px;cursor:pointer;line-height:1;width:44px;height:48px}.clientsSlide{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:clientFade .4s ease}.clientsSlide img{display:block;width:min(100%,340px);height:115px;object-fit:contain}.clientsSlide strong{font-size:clamp(25px,5vw,48px);letter-spacing:1px}.clientsSlide p{color:#536575;font-size:14px;margin:18px 0 0}.clientsControls{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px}.clientsDot{border:0;background:transparent;width:26px;height:28px;cursor:pointer;display:grid;place-items:center}.clientsDot:after{content:'';width:9px;height:9px;border-radius:50%;background:#cbd8d8}.clientsDot.current:after{background:#087b75}.clientsPause{border:0;background:transparent;color:#385768;cursor:pointer;width:30px;height:28px}.clientsSection button:focus-visible{outline:2px solid #087b75;outline-offset:2px}@keyframes clientFade{from{opacity:.25;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}@media(max-width:700px){.clientsSection{padding:38px 15px}.clientsStage{gap:4px;grid-template-columns:36px minmax(0,1fr) 36px}.clientsArrow{width:36px}.clientsSlide{min-height:155px}.clientsSlide img{height:90px}}@media(prefers-reduced-motion:reduce){.clientsSlide{animation:none}}
+      `}</style>
+    </section>
+  )
+}
+
 export default function Home() {
   const [en, setEn] = useState(false)
   const t = (es: string, english: string) => en ? english : es
@@ -86,6 +137,7 @@ export default function Home() {
       </div></header>
       <section className="hero container"><div className="heroCopy"><div className="eyebrow"><span className="dot"/>{t('INNOVACIÓN DIGITAL · CHILE','DIGITAL INNOVATION · CHILE')}</div><h1>{t('Transformamos desafíos reales en ','Turning real-world challenges into ')}<span className="gradient">{t('soluciones digitales.','digital solutions.')}</span></h1><p className="lead">{t('Creamos tecnología para conectar personas, empresas e industrias con un futuro más inteligente y sostenible.','We create technology connecting people, businesses and industries to a smarter, more sustainable future.')}</p><div className="actions"><a className="btn primary" href="#soluciones">{t('Explorar proyectos','Explore projects')} ↗</a><a className="btn secondary" href="#contacto">{t('Conversemos','Get in touch')} →</a></div><div className="highlights"><span>✓ {t('Software a medida','Custom software')}</span><span>✓ {t('Innovación aplicada','Applied innovation')}</span><span>✓ {t('Sostenibilidad','Sustainability')}</span></div></div>
       <div className="heroVisual"><div className="halo"/><div className="dashboard"><div className="dashTop"><div className="dashBrand"><span className="dashLogo">V</span><div><small>VINCULAB / INNOVATION</small><strong>{t('Ecosistema digital','Digital ecosystem')}</strong></div></div><span className="sample">{t('VISIÓN CONCEPTUAL','CONCEPT VIEW')}</span></div><div className="dashBody"><div className="network"><div className="networkCore">V</div><div className="networkItems">{[t('Industria','Industry'),t('Datos e IA','Data & AI'),t('Trazabilidad','Traceability'),t('Economía circular','Circular economy')].map((v,i)=><div key={v}><span>{['▦','✦','◇','♻'][i]}</span>{v}</div>)}</div></div><div className="dashBottom"><span className="miniDot"/>{t('Tecnología que conecta','Technology that connects')}</div></div></div></div></section>
+      <ClientesCarousel en={en} />
       <section id="servicios" className="section container"><div className="sectionIntro"><span className="overline">{t('ÁREAS DE INNOVACIÓN','INNOVATION AREAS')}</span><h2>{t('Tecnología con propósito.','Technology with purpose.')}</h2><p>{t('Diseñamos soluciones útiles para desafíos empresariales, industriales y ambientales.','We design practical solutions for business, industrial and environmental challenges.')}</p></div><div className="serviceGrid">{services.map(v=><article className="serviceCard" key={v[0]}><span className="serviceIcon">{v[0]}</span><h3>{t(v[1],v[2])}</h3><p>{t(v[3],v[4])}</p></article>)}</div></section>
       <section id="soluciones" className="section solutionsBand"><div className="container"><div className="sectionIntro"><span className="overline">{t('PORTAFOLIO','PORTFOLIO')}</span><h2>{t('De la idea a la realidad.','From concept to reality.')}</h2><p>{t('Proyectos implementados en marcha blanca, prototipos e iniciativas en distintas etapas de desarrollo.','Projects in pilot operation, prototypes and initiatives at different stages of development.')}</p></div><div className="productGrid">{projects.map((v,i)=><article className="productCard" key={v[0]}><div className="productTop"><span className="productNumber">{v[0]} / {t(v[2],v[3])}</span><span className="productStatus">{t(v[4],v[5])}</span></div><button type="button" className="projectImageButton" aria-label={`${t('Conocer proyecto','Explore project')}: ${v[1]}`} onClick={e=>{triggerRef.current=e.currentTarget;setSelected(i)}}><img src={`/images/projects/${projectImages[i]}.jpg`} alt={(i===0?t('Fotografía de HERCOM','HERCOM photograph'):t('Imagen conceptual de ','Concept image of ')+v[1])} loading="lazy" onError={e=>{e.currentTarget.style.display='none'}}/><span className="imageFallback" aria-hidden="true">{v[8]}</span></button><h3>{v[1]}</h3><p>{t(v[6],v[7])}</p><button type="button" className="projectAction" onClick={e=>{triggerRef.current=e.currentTarget;setSelected(i)}}>{t('Conocer proyecto','Explore project')} →</button></article>)}</div></div></section>
       <section id="circular" className="section container"><div className="circular"><span className="overline">{t('SOSTENIBILIDAD · INICIATIVA EN DISEÑO','SUSTAINABILITY · CONCEPT STAGE')}</span><h2>Vinculab Circular</h2><p className="lead">{t('Transformar residuos en oportunidades mediante innovación digital.','Turning waste into opportunities through digital innovation.')}</p><p>{t('Proponemos una plataforma para conectar generadores y gestores de residuos, comenzando por botellas PET y tapas plásticas en operaciones industriales y mineras. Buscamos aliados para validar un piloto y medir sus resultados.','We propose a platform connecting waste generators and recyclers, starting with PET bottles and plastic caps in industrial and mining operations. We seek partners to validate a pilot and measure its results.')}</p><div className="circularSteps">{[t('Recuperación de materiales','Material recovery'),t('Trazabilidad digital','Digital traceability'),t('Impacto medible','Measurable impact')].map((v,i)=><div key={v}><small>0{i+1}</small><strong>{v}</strong></div>)}</div><a href="#contacto" className="btn primary">{t('Explorar colaboración','Explore collaboration')} ↗</a></div></section>

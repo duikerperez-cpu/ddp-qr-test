@@ -40,6 +40,7 @@ function answerFor(message: string): string {
 const clients = [
   { name: 'HERCOM', logo: '/images/projects/hercom-logo.jpg', es: 'Producción y calidad industrial', en: 'Industrial production and quality' },
   { name: 'Trimar Hotel', logo: '/clientes/trimar.png', es: 'Gestión hotelera digital', en: 'Digital hotel management' },
+  { name: 'Metso Outotec', logo: '/clientes/metso.png', es: 'Metso Outotec', en: 'Metso Outotec' },
 ]
 
 function ClientesCarousel({ en }: { en: boolean }) {
